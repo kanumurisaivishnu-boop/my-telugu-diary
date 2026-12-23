@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="te">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6043e8"><title>My Life Diary V2</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#f6f4ff;--card:#fff;--ink:#211d35;--muted:#77718c;--accent:#6043e8;--line:#e8e3f5;--red:#b83249}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Telugu",sans-serif}
+header{background:linear-gradient(135deg,#4d35c9,#a17bff);color:white;padding:24px 18px;border-radius:0 0 24px 24px}header h1{margin:0;font-size:25px}header p{margin:5px 0 0;font-size:13px;opacity:.9}
+main{max-width:760px;margin:auto;padding:13px}.tabs{display:flex;gap:7px;margin-bottom:12px}.tabs button{flex:1;padding:10px 5px;font-size:13px}
+button{border:0;border-radius:12px;padding:12px 14px;font:inherit;font-weight:650;background:var(--accent);color:white;cursor:pointer}button.alt{background:#eee9ff;color:#4f36c8}button.red{background:#fff0f1;color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px;box-shadow:0 3px 14px #35236b0b}
+h2{font-size:18px;margin:0 0 10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.full{grid-column:1/-1}
+label{display:block;font-size:13px;font-weight:650;margin:9px 0 5px}input,textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;background:white;color:var(--ink);font:inherit;font-size:15px}textarea{min-height:70px;resize:vertical}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1;min-width:110px}.muted{color:var(--muted);font-size:12px}.hidden{display:none!important}
+.entry{border:1px solid var(--line);border-radius:14px;padding:12px;margin:9px 0;background:#fff}.entry h3{margin:0 0 4px;font-size:16px}.entry p{white-space:pre-wrap;font-size:14px;margin:7px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stat{background:#f0ecff;border-radius:11px;padding:10px;text-align:center}.stat b{display:block;font-size:19px;color:#5639d6}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:5;display:flex;align-items:center;justify-content:center;padding:20px}.lockbox{max-width:360px;width:100%;background:white;border:1px solid var(--line);border-radius:20px;padding:22px;text-align:center}
+img.thumb{max-width:100%;max-height:180px;border-radius:12px;margin-top:8px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.full{grid-column:auto}}
+@media print{header,.tabs,.actions,#tools,#search,.muted,footer{display:none!important}body{background:white}.card,.entry{box-shadow:none;break-inside:avoid}}
+</style></head>
+<body>
+<div id="lock" class="hidden"><div class="lockbox"><div style="font-size:38px">🔐</div><h2>My Life Diary</h2><p class="muted">నీ డైరీ తెరవడానికి PIN నమోదు చేయి</p><input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN"><div class="actions"><button onclick="unlock()">Unlock</button></div><p id="pinError" class="muted"></p></div></div>
+<header><h1>📔 My Life Diary</h1><p>నా రోజువారీ జీవితం • నా అనుభవాలు • నా లక్ష్యాలు</p></header>
+<main>
+<div class="tabs"><button id="bwrite" onclick="tab('write')">✍️ రాయండి</button><button class="alt" id="bentries" onclick="tab('entries')">📚 పాత డైరీ</button><button class="alt" id="btools" onclick="tab('tools')">⚙️ సెట్టింగ్స్</button></div>
+<section id="write"><div class="card"><h2>ఈరోజు డైరీ నమోదు</h2><div class="grid">
+<div><label>తేదీ</label><input id="date" type="date"></div><div><label>రోజు రేటింగ్ (10లో)</label><input id="rating" type="number" min="1" max="10" placeholder="8"></div>
+<div class="full"><label>🌅 ఉదయం చేసిన పనులు</label><textarea id="morning" placeholder="నిద్ర లేచిన సమయం, ఉదయం పనులు..."></textarea><button class="alt" onclick="voice('morning')">🎙️ వాయిస్‌తో రాయండి</button></div>
+<div class="full"><label>💼 ఉద్యోగం / డ్యూటీ</label><textarea id="work" placeholder="డ్యూటీ సమయం, పనులు, సంఘటనలు..."></textarea><button class="alt" onclick="voice('work')">🎙️ వాయిస్‌తో రాయండి</button></div>
+<div class="full"><label>🏠 వ్యక్తిగత / కుటుంబ విషయాలు</label><textarea id="personal" placeholder="ఈరోజు జరిగిన విషయాలు..."></textarea><button class="alt" onclick="voice('personal')">🎙️ వాయిస్‌తో రాయండి</button></div>
+<div class="full"><label>📚 కొత్తగా నేర్చుకున్నది</label><textarea id="learning" placeholder="కొత్త విషయం..."></textarea></div>
+<div class="full"><label>💰 ఖర్చుల వివరాలు</label><textarea id="expenses" placeholder="టీ ₹20, భోజనం ₹60..."></textarea></div>
+<div><label>మొత్తం ఖర్చు (₹)</label><input id="total" type="number" min="0" placeholder="0"></div><div><label>ఆదాయం (₹)</label><input id="income" type="number" min="0" placeholder="0"></div>
+<div class="full"><label>😊 భావాలు / సంతోషాలు / సమస్యలు</label><textarea id="feelings" placeholder="ఈరోజు ఎలా అనిపించింది?"></textarea></div>
+<div class="full"><label>🎯 రేపటి లక్ష్యాలు</label><textarea id="tomorrow" placeholder="రేపు చేయాల్సిన పనులు..."></textarea></div>
+<div class="full"><label>📸 ఫోటో జోడించు (ఐచ్ఛికం)</label><input id="photo" type="file" accept="image/*" capture="environment"><img id="preview" class="thumb hidden"></div>
+</div><div class="actions"><button onclick="save()">💾 సేవ్ చేయి</button><button class="alt" onclick="clearForm()">కొత్త ఎంట్రీ</button></div><p class="muted">డేటా ఈ ఫోన్‌లోనే నిల్వ ఉంటుంది. తరచుగా బ్యాకప్ తీసుకో.</p></div></section>
+<section id="entries" class="hidden"><div class="card"><h2>📚 నా పాత డైరీలు</h2><input id="search" placeholder="తేదీ లేదా పదంతో వెతకండి..." oninput="render()"><div class="stats" style="margin-top:11px"><div class="stat"><b id="count">0</b><span class="muted">ఎంట్రీలు</span></div><div class="stat"><b id="sum">₹0</b><span class="muted">ఖర్చు</span></div><div class="stat"><b id="avg">—</b><span class="muted">సగటు రేటింగ్</span></div></div><div id="list"></div></div></section>
+<section id="tools" class="hidden"><div class="card"><h2>⚙️ సెట్టింగ్స్ & బ్యాకప్</h2><p class="muted">PIN భద్రత: ఈ PIN యాప్‌లోని సాధారణ లాక్ మాత్రమే; అత్యంత సున్నితమైన సమాచారానికి పూర్తి encryption కాదు.</p><div class="actions"><button onclick="setPin()">🔐 PIN ఏర్పాటు / మార్చు</button><button class="alt" onclick="removePin()">PIN తీసివేయి</button></div><div class="actions"><button onclick="backup()">⬇️ బ్యాకప్ డౌన్‌లోడ్</button><button class="alt" onclick="$('import').click()">⬆️ బ్యాకప్ దిగుమతి</button></div><input id="import" type="file" accept="application/json" class="hidden" onchange="restore(event)"><div class="actions"><button class="alt" onclick="aiPrompt()">🤖 ChatGPT రిపోర్ట్ ప్రాంప్ట్</button><button class="alt" onclick="window.print()">🖨️ ప్రింట్ / PDF</button></div><p class="muted">AI ప్రాంప్ట్ కాపీ చేసి ChatGPTలో పేస్ట్ చేయాలి. యాప్‌లో ప్రత్యక్ష AI కనెక్షన్ లేదు. PDF కోసం Printలో Save as PDF ఎంచుకో.</p><div class="actions"><button class="red" onclick="wipe()">అన్ని డైరీలు తొలగించు</button></div></div></section>
+<footer>My Life Diary V2 • Telugu • Offline-first</footer></main>
+<script>
+const $=id=>document.getElementById(id),keys=['date','rating','morning','work','personal','learning','expenses','total','income','feelings','tomorrow'];
+let data=[];try{data=JSON.parse(localStorage.getItem('diaryV2')||'[]')}catch(e){}
+let photoData='';
+$('date').value=new Date().toLocaleDateString('en-CA');
+function store(){localStorage.setItem('diaryV2',JSON.stringify(data))}
+function tab(t){['write','entries','tools'].forEach(x=>$(x).classList.toggle('hidden',x!==t));['bwrite','bentries','btools'].forEach((id,i)=>$(id).className=(['write','entries','tools'][i]===t?'':'alt'));if(t==='entries')render()}
+function clearForm(){keys.forEach(k=>$(k).value='');$('date').value=new Date().toLocaleDateString('en-CA');photoData='';$('photo').value='';$('preview').classList.add('hidden')}
+$('photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>1500000){alert('దయచేసి 1.5MB కంటే చిన్న ఫోటో ఎంచుకోండి.');e.target.value='';return}const r=new FileReader();r.onload=()=>{photoData=r.result;$('preview').src=photoData;$('preview').classList.remove('hidden')};r.readAsDataURL(f)});
+function save(){let d=$('date').value;if(!d){alert('తేదీ ఎంచుకోండి');return}let e={};keys.forEach(k=>e[k]=$(k).value.trim());e.photo=photoData;e.savedAt=new Date().toISOString();let i=data.findIndex(x=>x.date===d);if(i>=0){if(!confirm('ఈ తేదీకి ఇప్పటికే ఎంట్రీ ఉంది. మార్చాలా?'))return;data[i]=e}else data.push(e);data.sort((a,b)=>b.date.localeCompare(a.date));try{store()}catch(err){alert('ఫోన్ స్టోరేజ్ సరిపోలేదు. ఫోటో తీసివేసి మళ్లీ సేవ్ చేయండి.');return}alert('డైరీ సేవ్ అయింది!');clearForm();tab('entries')}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){let q=$('search').value.toLowerCase(),arr=data.filter(e=>JSON.stringify(e).toLowerCase().includes(q));$('count').textContent=data.length;$('sum').textContent='₹'+data.reduce((a,e)=>a+(+e.total||0),0).toLocaleString('en-IN');let r=data.map(e=>+e.rating).filter(x=>x>0);$('avg').textContent=r.length?(r.reduce((a,b)=>a+b,0)/r.length).toFixed(1)+'/10':'—';$('list').innerHTML=arr.length?arr.map(e=>`<article class="entry"><h3>${esc(e.date)} ${e.rating?'⭐ '+esc(e.rating)+'/10':''}</h3><small>ఖర్చు ₹${esc(e.total||0)} • ఆదాయం ₹${esc(e.income||0)}</small>${[['ఉదయం',e.morning],['ఉద్యోగం',e.work],['వ్యక్తిగతం',e.personal],['నేర్చుకున్నది',e.learning],['ఖర్చులు',e.expenses],['భావాలు',e.feelings],['రేపటి లక్ష్యాలు',e.tomorrow]].filter(x=>x[1]).map(x=>`<p><b>${x[0]}:</b> ${esc(x[1])}</p>`).join('')}${e.photo?`<img class="thumb" src="${e.photo}">`:''}<div class="actions"><button class="alt" onclick="edit('${e.date}')">మార్చు</button><button class="red" onclick="del('${e.date}')">తొలగించు</button></div></article>`).join(''):'<p class="muted">ఇంకా ఎంట్రీలు లేవు.</p>'}
+function edit(d){let e=data.find(x=>x.date===d);keys.forEach(k=>$(k).value=e[k]||'');photoData=e.photo||'';if(photoData){$('preview').src=photoData;$('preview').classList.remove('hidden')}tab('write')}
+function del(d){if(confirm(d+' డైరీ తొలగించాలా?')){data=data.filter(x=>x.date!==d);store();render()}}
+function backup(){download('my-life-diary-v2-backup.json',JSON.stringify(data,null,2),'application/json')}
+function download(n,s,t){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([s],{type:t}));a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function restore(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x))throw 0;let m=new Map(data.map(e=>[e.date,e]));x.forEach(e=>{if(e.date)m.set(e.date,e)});data=[...m.values()].sort((a,b)=>b.date.localeCompare(a.date));store();render();alert('బ్యాకప్ దిగుమతి అయింది')}catch(e){alert('ఫైల్ సరైనది కాదు')}};r.readAsText(f);ev.target.value=''}
+function aiPrompt(){if(!data.length){alert('ముందుగా డైరీ రాయండి');return}let p='నా డైరీని తెలుగులో విశ్లేషించి వారం/నెల రిపోర్ట్, అలవాట్లు, మెరుగుదలలు, తదుపరి లక్ష్యాలు ఇవ్వండి. లేని వివరాలు ఊహించవద్దు.\n'+JSON.stringify(data);if(navigator.clipboard?.writeText)navigator.clipboard.writeText(p).then(()=>alert('ప్రాంప్ట్ కాపీ అయింది. ChatGPTలో పేస్ట్ చేయండి.')).catch(()=>download('diary-ai-prompt.txt',p,'text/plain'));else download('diary-ai-prompt.txt',p,'text/plain')}
+function setPin(){let p=prompt('కొత్త 4-8 అంకెల PIN నమోదు చేయండి');if(!p)return;if(!/^\d{4,8}$/.test(p)){alert('4 నుంచి 8 అంకెల PIN ఇవ్వండి');return}localStorage.setItem('diaryPin',p);alert('PIN ఏర్పాటు అయింది. తదుపరి తెరిచినప్పుడు అడుగుతుంది.')}
+function removePin(){if(!confirm('PIN తీసివేయాలా?'))return;localStorage.removeItem('diaryPin');alert('PIN తీసివేయబడింది')}
+function unlock(){if($('pinInput').value===localStorage.getItem('diaryPin')){$('lock').classList.add('hidden');$('pinError').textContent=''}else $('pinError').textContent='PIN సరైనది కాదు'}
+function voice(id){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('ఈ బ్రౌజర్‌లో వాయిస్ టైపింగ్ అందుబాటులో లేదు. Gboard మైక్ ఉపయోగించండి.');return}let rec=new SR();rec.lang='te-IN';rec.interimResults=false;rec.onresult=e=>$(id).value+=($(id).value?' ':'')+e.results[0][0].transcript;rec.onerror=()=>alert('వాయిస్ గుర్తించలేకపోయింది. మళ్లీ ప్రయత్నించండి.');rec.start()}
+function wipe(){if(confirm('అన్ని ఎంట్రీలు తొలగించాలా? ముందుగా బ్యాకప్ తీసుకోండి.')){if(confirm('చివరి నిర్ధారణ: అన్ని డైరీలు తొలగించాలా?')){data=[];store();render()}}}
+if(localStorage.getItem('diaryPin'))$('lock').classList.remove('hidden');
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script></body></html>

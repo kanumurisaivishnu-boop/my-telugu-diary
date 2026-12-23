@@ -1,0 +1,10 @@
+{
+  "name": "My Life Diary V2 - Telugu",
+  "short_name": "My Diary",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ff",
+  "theme_color": "#6043e8",
+  "description": "Telugu personal diary with PIN, voice input, photos and backup",
+  "icons": []
+}
